@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Error</title>
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+  </head>
+  <body>
+    <main class="page">
+      <section class="card error-card">
+        <h1>Something went wrong</h1>
+        <p><strong>Message:</strong> <%= message %></p>
+        <% if (error && error.status) { %>
+          <p><strong>Status:</strong> <%= error.status %></p>
+        <% } %>
+        <% if (error && error.stack) { %>
+          <pre><%= error.stack %></pre>
+        <% } %>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= title %></title>
+    <style>
+      body { margin:0; font-family:Segoe UI,sans-serif; background:#fff7ed; color:#111827; }
+      .nav { background:#1f2937; padding:12px 18px; display:flex; justify-content:space-between; align-items:center; }
+      .nav a, .nav button { color:#fff; text-decoration:none; margin-right:12px; background:none; border:0; cursor:pointer; font-size:14px; }
+      .wrap { max-width:1000px; margin:18px auto; padding:0 14px; }
+      .card { background:#fff; border-radius:14px; box-shadow:0 10px 24px rgba(0,0,0,.08); padding:16px; margin-bottom:12px; }
+      .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
+      .metric { font-size:28px; font-weight:700; color:#ea580c; }
+    </style>
+  </head>
+  <body>
+    <div class="nav">
+      <div>
+        <a href="/admin/home">Home</a>
+        <a href="/admin/recipebook">Recipe Book</a>
+        <a href="/admin/usermanagement">User Management</a>
+        <a href="/admin/reports">Reports</a>
+        <a href="/admin/changepassword">Change Password</a>
+      </div>
+      <button onclick="logout()">Logout</button>
+    </div>
+    <div class="wrap">
+      <div class="card"><h2>Admin Dashboard</h2><p>Overview of platform activity.</p></div>
+      <div class="grid" id="stats"></div>
+    </div>
+    <script>
+      const token = localStorage.getItem('token');
+      if (!token) window.location.href = '/admin/login';
+      function logout(){ localStorage.removeItem('token'); localStorage.removeItem('adminUser'); window.location.href='/admin/login'; }
+      async function load(){
+        const res = await fetch('/api/admin/dashboard', { headers:{ Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        if(!res.ok){ logout(); return; }
+        document.getElementById('stats').innerHTML = `
+          <div class="card"><div class="metric">${data.totalUsers}</div><div>Total Users</div></div>
+          <div class="card"><div class="metric">${data.blockedUsers}</div><div>Blocked Users</div></div>
+          <div class="card"><div class="metric">${data.totalRecipes}</div><div>Total Recipes</div></div>
+          <div class="card"><div class="metric">${data.hiddenRecipes}</div><div>Hidden Recipes</div></div>
+        `;
+      }
+      load();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= title %></title>
+    <style>
+      body { margin:0; font-family:Segoe UI,sans-serif; background:#fff7ed; }
+      .nav { background:#1f2937; padding:12px 18px; display:flex; justify-content:space-between; }
+      .nav a, .nav button { color:#fff; text-decoration:none; margin-right:12px; background:none; border:0; cursor:pointer; }
+      .wrap { max-width:900px; margin:16px auto; padding:0 14px; }
+      .card { background:#fff; border-radius:14px; box-shadow:0 10px 24px rgba(0,0,0,.08); padding:16px; }
+      .img { width:100%; max-height:320px; object-fit:cover; border-radius:12px; }
+      .btn { border:0; padding:10px 14px; border-radius:10px; background:#ea580c; color:#fff; cursor:pointer; margin-right:8px; }
+    </style>
+  </head>
+  <body>
+    <div class="nav">
+      <div>
+        <a href="/admin/home">Home</a><a href="/admin/recipebook">Recipe Book</a><a href="/admin/usermanagement">User Management</a><a href="/admin/reports">Reports</a><a href="/admin/changepassword">Change Password</a>
+      </div>
+      <button onclick="logout()">Logout</button>
+    </div>
+    <div class="wrap"><div class="card" id="recipeCard">Loading...</div></div>
+    <script>
+      const token = localStorage.getItem('token');
+      if (!token) window.location.href = '/admin/login';
+      function logout(){ localStorage.removeItem('token'); localStorage.removeItem('adminUser'); window.location.href='/admin/login'; }
+      async function load(){
+        const res = await fetch('/api/recipes/<%= recipeId %>', { headers:{ Authorization:`Bearer ${token}` } });
+        const r = await res.json();
+        if(!res.ok){ document.getElementById('recipeCard').innerHTML = `<p>${r.message || 'Recipe not found'}</p>`; return; }
+        document.getElementById('recipeCard').innerHTML = `
+          ${r.imageUrl ? `<img class="img" src="${r.imageUrl}" alt="${r.title}" />` : ''}
+          <h2>${r.title}</h2>
+          <p><strong>By:</strong> ${r.user?.name || 'Unknown'} | <strong>Views:</strong> ${r.views}</p>
+          <p><strong>Ingredients:</strong> ${r.ingredients.join(', ')}</p>
+          <p><strong>Steps:</strong></p>
+          <ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+          <p><strong>Difficulty:</strong> ${r.difficulty} | <strong>Cooking Time:</strong> ${r.cookingTime} min</p>
+          <button class="btn" onclick="toggleHide('${r._id}')">Hide/Unhide</button>
+        `;
+      }
+      async function toggleHide(id){
+        const res = await fetch(`/api/admin/recipes/${id}/toggle-hide`, { method:'PATCH', headers:{ Authorization:`Bearer ${token}` }});
+        if(!res.ok){ alert('Action failed'); return; }
+        alert('Updated successfully');
+      }
+      load();
+    </script>
+  </body>
+</html>

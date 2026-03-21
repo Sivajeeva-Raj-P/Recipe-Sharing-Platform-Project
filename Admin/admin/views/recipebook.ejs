@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= title %></title>
+    <style>
+      body { margin:0; font-family:Segoe UI,sans-serif; background:#fff7ed; }
+      .nav { background:#1f2937; padding:12px 18px; display:flex; justify-content:space-between; }
+      .nav a, .nav button { color:#fff; text-decoration:none; margin-right:12px; background:none; border:0; cursor:pointer; }
+      .wrap { max-width:1100px; margin:16px auto; padding:0 14px; }
+      .row { display:flex; gap:10px; }
+      input { flex:1; padding:10px; border:1px solid #d1d5db; border-radius:10px; }
+      .btn { border:0; padding:10px 14px; border-radius:10px; background:#ea580c; color:#fff; cursor:pointer; }
+      .grid { margin-top:14px; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+      .card { background:#fff; border-radius:14px; box-shadow:0 10px 24px rgba(0,0,0,.08); padding:14px; }
+      .muted { color:#6b7280; }
+    </style>
+  </head>
+  <body>
+    <div class="nav">
+      <div>
+        <a href="/admin/home">Home</a><a href="/admin/recipebook">Recipe Book</a><a href="/admin/usermanagement">User Management</a><a href="/admin/reports">Reports</a><a href="/admin/changepassword">Change Password</a>
+      </div>
+      <button onclick="logout()">Logout</button>
+    </div>
+    <div class="wrap">
+      <div class="row">
+        <input id="q" placeholder="Search recipe title or ingredient" />
+        <button class="btn" onclick="loadRecipes()">Search</button>
+      </div>
+      <div id="list" class="grid"></div>
+    </div>
+    <script>
+      const token = localStorage.getItem('token');
+      if (!token) window.location.href = '/admin/login';
+      function logout(){ localStorage.removeItem('token'); localStorage.removeItem('adminUser'); window.location.href='/admin/login'; }
+      async function loadRecipes(){
+        const q = document.getElementById('q').value.trim();
+        const res = await fetch(`/api/admin/recipes${q ? `?q=${encodeURIComponent(q)}` : ''}`, { headers:{ Authorization:`Bearer ${token}` } });
+        const data = await res.json();
+        if(!res.ok){ logout(); return; }
+        document.getElementById('list').innerHTML = data.map(r => `
+          <div class="card">
+            <h3>${r.title}</h3>
+            <p class="muted">By ${r.user?.name || 'Unknown'} | ${r.views} views</p>
+            <p><strong>Difficulty:</strong> ${r.difficulty}</p>
+            <p><strong>Time:</strong> ${r.cookingTime} min</p>
+            <a href="/admin/recipedescription/${r._id}">View Details</a>
+          </div>
+        `).join('');
+      }
+      loadRecipes();
+    </script>
+  </body>
+</html>

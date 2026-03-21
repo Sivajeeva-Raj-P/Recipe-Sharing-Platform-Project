@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= title %></title>
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+  </head>
+  <body>
+    <main class="page">
+      <section class="card">
+        <h1><%= title %></h1>
+        <p>This backend is live and ready for your React frontend.</p>
+        <p><strong>Base URL:</strong> <code>http://localhost:5000/api</code></p>
+      </section>
+
+      <section class="card">
+        <h2>Main API Routes</h2>
+        <ul>
+          <li><code>POST /auth/register</code></li>
+          <li><code>POST /auth/login</code></li>
+          <li><code>GET /recipes</code></li>
+          <li><code>POST /recipes</code></li>
+          <li><code>GET /admin/dashboard</code></li>
+          <li><code>GET /admin/users</code></li>
+          <li><code>GET /admin/recipes</code></li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

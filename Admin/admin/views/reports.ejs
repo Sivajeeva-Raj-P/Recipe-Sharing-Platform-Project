@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= title %></title>
+    <style>
+      body { margin:0; font-family:Segoe UI,sans-serif; background:#fff7ed; }
+      .nav { background:#1f2937; padding:12px 18px; display:flex; justify-content:space-between; }
+      .nav a, .nav button { color:#fff; text-decoration:none; margin-right:12px; background:none; border:0; cursor:pointer; }
+      .wrap { max-width:980px; margin:16px auto; padding:0 14px; }
+      .card { background:#fff; border-radius:14px; box-shadow:0 10px 24px rgba(0,0,0,.08); padding:16px; margin-bottom:12px; }
+    </style>
+  </head>
+  <body>
+    <div class="nav">
+      <div>
+        <a href="/admin/home">Home</a><a href="/admin/recipebook">Recipe Book</a><a href="/admin/usermanagement">User Management</a><a href="/admin/reports">Reports</a><a href="/admin/changepassword">Change Password</a>
+      </div>
+      <button onclick="logout()">Logout</button>
+    </div>
+    <div class="wrap">
+      <div class="card"><h2>Most Viewed Recipes</h2><div id="top"></div></div>
+    </div>
+    <script>
+      const token = localStorage.getItem('token');
+      if (!token) window.location.href = '/admin/login';
+      function logout(){ localStorage.removeItem('token'); localStorage.removeItem('adminUser'); window.location.href='/admin/login'; }
+      async function load(){
+        const res = await fetch('/api/admin/recipes/most-viewed', { headers:{ Authorization:`Bearer ${token}` } });
+        const data = await res.json();
+        if(!res.ok){ logout(); return; }
+        document.getElementById('top').innerHTML = data.map((r, i) => `<p>${i+1}. ${r.title} by ${r.user?.name || 'Unknown'} - ${r.views} views</p>`).join('');
+      }
+      load();
+    </script>
+  </body>
+</html>

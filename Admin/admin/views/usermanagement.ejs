@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= title %></title>
+    <style>
+      body { margin:0; font-family:Segoe UI,sans-serif; background:#fff7ed; }
+      .nav { background:#1f2937; padding:12px 18px; display:flex; justify-content:space-between; }
+      .nav a, .nav button { color:#fff; text-decoration:none; margin-right:12px; background:none; border:0; cursor:pointer; }
+      .wrap { max-width:980px; margin:16px auto; padding:0 14px; }
+      .card { background:#fff; border-radius:14px; box-shadow:0 10px 24px rgba(0,0,0,.08); padding:16px; }
+      .row { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f1f5f9; padding:10px 0; }
+      .btn { border:0; padding:8px 12px; border-radius:10px; background:#dc2626; color:#fff; cursor:pointer; }
+      .btn2 { border:0; padding:8px 12px; border-radius:10px; background:#ea580c; color:#fff; cursor:pointer; margin-left:8px; }
+    </style>
+  </head>
+  <body>
+    <div class="nav">
+      <div>
+        <a href="/admin/home">Home</a><a href="/admin/recipebook">Recipe Book</a><a href="/admin/usermanagement">User Management</a><a href="/admin/reports">Reports</a><a href="/admin/changepassword">Change Password</a>
+      </div>
+      <button onclick="logout()">Logout</button>
+    </div>
+    <div class="wrap"><div class="card"><h2>Users</h2><div id="users"></div></div></div>
+    <script>
+      const token = localStorage.getItem('token');
+      if (!token) window.location.href = '/admin/login';
+      function logout(){ localStorage.removeItem('token'); localStorage.removeItem('adminUser'); window.location.href='/admin/login'; }
+      async function load(){
+        const res = await fetch('/api/admin/users', { headers:{ Authorization:`Bearer ${token}` } });
+        const users = await res.json();
+        if(!res.ok){ logout(); return; }
+        document.getElementById('users').innerHTML = users.map(u => `
+          <div class="row">
+            <div><strong>${u.name}</strong> (${u.email}) ${u.isBlocked ? '- Blocked' : ''}</div>
+            <div>
+              ${u.role !== 'admin' ? `<button class="btn" onclick="toggleBlock('${u._id}')">${u.isBlocked ? 'Unblock' : 'Block'}</button>` : ''}
+              <button class="btn2" onclick="viewRecipes('${u._id}')">View Profile Recipes</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      async function toggleBlock(id){
+        await fetch(`/api/admin/users/${id}/block`, { method:'PATCH', headers:{ Authorization:`Bearer ${token}` } });
+        load();
+      }
+      async function viewRecipes(id){
+        const res = await fetch(`/api/admin/users/${id}/recipes`, { headers:{ Authorization:`Bearer ${token}` } });
+        const data = await res.json();
+        alert(`${data.user.name} has ${data.recipes.length} recipes`);
+      }
+      load();
+    </script>
+  </body>
+</html>
