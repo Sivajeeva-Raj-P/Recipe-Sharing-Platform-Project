@@ -1,4 +1,7 @@
-BusinessRequirementsDocument(BRD) ProjectName:RecipeSharingPlatform Client:MashupStack Date:26/11/2024
+BusinessRequirementsDocument(BRD)
+ProjectName:RecipeSharingPlatform 
+Client:MashupStack
+Date:26/11/2024
 1.ProjectOverview The Recipe Sharing Platform is a web application designed to enable users to discover culinary recipes. Users can register, log in, and engage with a community focused on cooking by uploading, viewing, and managing recipes. The platform will also provide an admin interface for content moderation and user management.
 2.Objectives ● Enable users to register, log in, and interact with recipes in a user-friendly environment. ● Provide an admin interface for user and content management, ensuring quality and safety on the platform.
 3.ScopeofWork
